@@ -5,10 +5,13 @@ import { useRef, type PointerEvent } from "react";
 import { useEnter } from "@/components/ui/useEnter";
 import { useRegion } from "@/hooks/useRegion";
 import { bus } from "@/lib/board/bus";
+import type { CASpec } from "@/lib/board/ca";
 
 export interface WindowProps {
   /** project id; registers the hole as `window:<id>` */
   id: string;
+  /** the automaton the board prints through it */
+  ca: CASpec;
   /** static SVG automaton pattern (SSR) shown when the live board is not printing */
   children?: React.ReactNode;
   className?: string;
@@ -32,8 +35,8 @@ interface Press {
  * board at the pointer and perturbs the current automaton row at that horizontal fraction; scrolling is never
  * blocked (`touch-action: pan-y`, no preventDefault).
  */
-export function Window({ id, children, className }: WindowProps) {
-  const ref = useRegion<HTMLDivElement>(`window:${id}`, "hole");
+export function Window({ id, ca, children, className }: WindowProps) {
+  const ref = useRegion<HTMLDivElement>(`window:${id}`, "hole", undefined, ca);
   const state = useEnter(ref);
   const press = useRef<Press | null>(null);
 

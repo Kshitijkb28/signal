@@ -1,45 +1,54 @@
 "use client";
 
 import clsx from "clsx";
-import { useEffect, useRef, type FocusEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode } from "react";
 import { flapCellsOf } from "@/components/flap/Flap";
 import { FlapText, reclackFlaps } from "@/components/flap/FlapText";
 import { isCalmNow, type FlapTicket } from "@/components/flap/scheduler";
-import { seenIn, type SeenIn } from "@/data/derived";
-import { sectionMeta, skills } from "@/data/resume";
+import type { SkillGroupEntry } from "@/data/contract";
+import { readoutLabel, type SeenIn } from "@/data/derived";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useUI } from "@/store/ui";
 import styles from "./stack.module.css";
 
-const STACK_LABEL = `${sectionMeta.stack.index} ${sectionMeta.stack.label.toUpperCase()}`;
+const STACK_LABEL = readoutLabel("stack");
 /** referenced entries alternate in the readout at this rate while an item is hovered / focused */
 const CYCLE_MS = 1600;
 /** each message outlives the cycle slightly so the readout never drops back to the section between repeats */
 const MESSAGE_TTL = CYCLE_MS + 400;
 /**
- * Rows cascade on enter (docs/DESIGN.md §7.5): each starts this long after the previous row's first cell, so the five
- * rows read top→bottom yet overlap — with the board preset's 28 ms cell stagger the longest row (39 cells) finishes
- * starting at 100 + 39 × 28 ≈ 1.19 s. The scheduler's caps (240 fine / 48 coarse) still gate the concurrency.
+ * Rows cascade on enter (docs/DESIGN.md §7.5): each starts this long after the previous row's first cell, so the rows
+ * read top→bottom yet overlap. The scheduler's caps (240 fine / 48 coarse) still gate the concurrency.
  */
 const ROW_CASCADE_MS = 100;
 /** re-clack stagger on row hover / focus (§7.5) */
 const RECLACK_STAGGER_MS = 20;
 
+/** the group column is never narrower than this many cells (stack.module.css: `--label-cells`) */
+const LABEL_CELLS_MIN = 13;
+
 type FlapMode = "cells" | "words";
 
+export interface DepartureBoardProps {
+  groups: readonly SkillGroupEntry[];
+  /** per group, per item: the entries that mention it (`derived.seenIn`) */
+  seen: readonly (readonly (readonly SeenIn[])[])[];
+}
+
 /**
- * Five flap rows from `skills[]`, one cell per character at lg and one tile per word below it. The markup is the same
+ * One flap row per skill group, one cell per character at lg and one tile per word below it. The markup is the same
  * in both cases; only the FlapText mode switches once the media query is known on the client (desktop is the SSR
- * default). Items the résumé references elsewhere (`derived.seenIn`) link to that entry and tell the readout.
- * The list is one overlap flap sequence and every row a scheduler row (`data-flap-row`) that re-clacks when hovered
- * or focused.
+ * default). Items the résumé references elsewhere link to that entry and tell the readout. The group column is as wide
+ * as the longest label, so no label ever breaks inside a word. The list is one overlap flap sequence and every row a
+ * scheduler row (`data-flap-row`) that re-clacks when hovered or focused.
  */
-export function DepartureBoard() {
+export function DepartureBoard({ groups, seen }: DepartureBoardProps) {
   const desktop = useMediaQuery("(min-width: 64rem)", true);
   const mode: FlapMode = desktop ? "cells" : "words";
+  const labelCells = Math.max(LABEL_CELLS_MIN, ...groups.map((group) => Array.from(group.label).length));
   return (
-    <ol className={styles.board} role="list" data-flap-sequence={`overlap:${ROW_CASCADE_MS}`}>
-      {skills.map((group, i) => (
+    <ol className={styles.board} role="list" data-flap-sequence={`overlap:${ROW_CASCADE_MS}`} style={{ "--label-cells": labelCells } as CSSProperties}>
+      {groups.map((group, i) => (
         <Row key={group.id}>
           <span className={styles.head}>
             <span className={clsx("mono", styles.index)} aria-hidden="true">
@@ -51,9 +60,9 @@ export function DepartureBoard() {
           </span>
           <ul className={styles.items} role="list">
             {group.items.map((item, j) => (
-              <li key={item}>
+              <li key={j}>
                 {desktop && j > 0 ? <FlapText text=" " size="board" animate="none" label="" className={styles.spacer} /> : null}
-                <Item item={item} group={group.label} mode={mode} />
+                <Item item={item} group={group.label} refs={seen[i]?.[j] ?? []} mode={mode} />
               </li>
             ))}
           </ul>
@@ -90,8 +99,7 @@ function Row({ children }: { children: ReactNode }) {
   );
 }
 
-function Item({ item, group, mode }: { item: string; group: string; mode: FlapMode }) {
-  const refs: SeenIn[] = seenIn[item] ?? [];
+function Item({ item, group, refs, mode }: { item: string; group: string; refs: readonly SeenIn[]; mode: FlapMode }) {
   const timer = useRef(0);
   const cursor = useRef(0);
   useEffect(() => () => window.clearInterval(timer.current), []);

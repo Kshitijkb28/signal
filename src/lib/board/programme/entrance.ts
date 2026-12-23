@@ -125,9 +125,10 @@ export class Entrance {
     this.m.kick();
   }
 
-  /** Readout and echo rects moved (fonts, resize, hero ResizeObserver). */
+  /** Readout and echo rects moved (fonts, resize, hero ResizeObserver, an edit). The still name moves along with its band. */
   onRefresh(): void {
     this.locateReadout();
+    if (this.m.calm && this.base) this.startCapture(performance.now(), false);
     this.dirty = true;
   }
 
@@ -178,12 +179,16 @@ export class Entrance {
     if (!captured) {
       const g = rasterize(`${profile.firstName} ${profile.lastName}`, { maxCols: grid.cols - 4, align: "center" });
       const echo = this.m.region("hero-echo");
-      const band = echo && echo.rect.w > 0 && echo.rect.h > 0 ? documentRectToCells(echo.rect, 0, window.scrollY, grid, "inner") : null;
-      const pos = band && band.w > 0 && band.h > 0 ? centerIn(band, g.cols, g.rows) : { col: Math.floor((grid.cols - g.cols) / 2), row: Math.floor(grid.rows * 0.4) };
+      const cells = echo && echo.rect.w > 0 && echo.rect.h > 0 ? documentRectToCells(echo.rect, 0, window.scrollY, grid, "inner") : null;
+      const band = cells && cells.w > 0 && cells.h > 0 ? cells : null;
+      const pos = band ? centerIn(band, g.cols, g.rows) : { col: Math.floor((grid.cols - g.cols) / 2), row: Math.floor(grid.rows * 0.4) };
+      const lines = g.layout.lines;
+      const widest = lines.reduce((m, l) => Math.max(m, l.width), 0);
+      // a name wider than its band (a narrow window, the editor's form beside the page) starts at the band's left edge
+      if (band && widest > band.w) pos.col = band.col - Math.min(...lines.map((l) => l.x));
       this.base = g;
       this.baseCol = pos.col;
       this.baseRow = pos.row;
-      const lines = g.layout.lines;
       const lineX = new Int16Array(g.rows);
       const lineH = 7 * g.layout.scale;
       for (const line of lines) for (let y = line.y; y < line.y + lineH && y < g.rows; y++) lineX[y] = line.x;
@@ -195,7 +200,6 @@ export class Entrance {
         const x = sy >= 0 && sy < g.rows ? lineX[sy] : 0;
         return T + (c - col0 - x) * ECHO_COL_MS + (sy >= secondLineY ? ECHO_LINE_MS : 0);
       };
-      const widest = lines.reduce((m, l) => Math.max(m, l.width), 0);
       this.waveEnd = T + widest * ECHO_COL_MS + (lines.length > 1 ? ECHO_LINE_MS : 0);
     }
     if (!animate) {

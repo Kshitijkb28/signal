@@ -3,6 +3,8 @@
  * FROZEN for parallel work: change only with the integrator's agreement. See docs/PLAN.md.
  */
 
+import type { CASpec } from "./ca";
+
 export type Tier = "high" | "mid" | "low" | "2d";
 export type Theme = "day" | "night";
 /** capture = desktop: the machine takes over the typeset h1; echo = the 5×7 bitmap name types into the echo band. */
@@ -77,6 +79,8 @@ export interface RegionOptions {
   kind: RegionKind;
   /** interlude word for `gap` regions */
   word?: string;
+  /** the automaton a project window prints */
+  ca?: CASpec;
 }
 
 export interface Region extends RegionOptions {

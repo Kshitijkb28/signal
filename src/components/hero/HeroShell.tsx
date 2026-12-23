@@ -3,9 +3,10 @@
 import clsx from "clsx";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useScrollFrame } from "@/components/sections/useScrollFrame";
-import { heroCtas, type HeroCta } from "@/data/derived";
-import { sectionMeta } from "@/data/resume";
+import { heroCtas, menuRows, type HeroCta } from "@/data/derived";
+import { profile } from "@/data/resume";
 import { bus } from "@/lib/board/bus";
+import { isEditing } from "@/lib/editing";
 import { useUI } from "@/store/ui";
 import { heroCtaId } from "./ctas";
 import styles from "./hero.module.css";
@@ -16,10 +17,8 @@ const REVEAL_DEADLINE_MS = 1800;
 
 /** Readout text for an activated CTA: "GOTO 03" for in-page anchors, otherwise the label without accents, upper-cased. */
 function announcement(cta: HeroCta): string {
-  if (cta.href.startsWith("#")) {
-    const meta = sectionMeta[cta.href.slice(1)];
-    if (meta) return `GOTO ${meta.index}`;
-  }
+  const row = menuRows.find((r) => r.href === cta.href);
+  if (row) return `GOTO ${row.index}`;
   // NFD splits "é" into "e" plus a combining mark (U+0300–U+036F), which is then dropped
   return cta.label
     .normalize("NFD")
@@ -103,11 +102,13 @@ export function HeroShell({ children }: { children: ReactNode }) {
 
   // Digit accelerators (§6.4): 1 / 2 / 3 activate the CTAs while the hero is at least half visible, the menu is closed
   // and no field is focused. The CTA's own anchor is clicked so native navigation (hash, mailto, new tab) applies.
+  // Not while the in-page editor is open: a stray digit must not leave the page.
   useEffect(() => {
+    const ctas = heroCtas(profile);
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-      const cta = heroCtas.find((c) => c.key === e.key);
-      if (!cta) return;
+      const cta = ctas.find((c) => c.key === e.key);
+      if (!cta || isEditing()) return;
       const el = ref.current;
       if (!el || useUI.getState().menuOpen || isEditable(document.activeElement) || visibleFraction(el) < 0.5) return;
       const target = document.getElementById(heroCtaId(cta.key));

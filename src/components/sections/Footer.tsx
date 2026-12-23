@@ -1,15 +1,14 @@
 import clsx from "clsx";
 import { ArrowUpRight } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
-import { SITE, links, profile } from "@/data/resume";
+import type { SiteView } from "@/data/view";
 import { BackToTop } from "./footer/BackToTop";
 import { BoardTail } from "./footer/BoardTail";
 import styles from "./footer/footer.module.css";
 
-const EXTERNAL = [links.linkedin, links.github] as const;
-
 /** Footer (docs/DESIGN.md §7.8): name · role, location · © year, links and Back to top; then the bare board tail. */
-export function Footer() {
+export function Footer({ view }: { view: SiteView }) {
+  const { profile, links, site } = view;
   return (
     <>
       <Sheet id="footer" as="footer" labelledBy={null} className={styles.footer}>
@@ -24,11 +23,11 @@ export function Footer() {
             <span>{profile.location}</span>
             <span aria-hidden="true">·</span>
             <span className="sr-only">, </span>
-            <span>© {SITE.year}</span>
+            <span>© {site.year}</span>
           </p>
           <ul className={styles.links} role="list">
-            {EXTERNAL.map((link) => (
-              <li key={link.href}>
+            {([links.linkedin, links.github] as const).map((link, i) => (
+              <li key={i}>
                 <a href={link.href} className={styles.link} data-cursor target="_blank" rel="noopener noreferrer">
                   {link.label}
                   <ArrowUpRight className={styles.icon} aria-hidden="true" focusable="false" strokeWidth={1.5} />

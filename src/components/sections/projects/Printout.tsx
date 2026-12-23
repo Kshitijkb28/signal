@@ -2,8 +2,8 @@ import clsx from "clsx";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { Window } from "@/components/ui/Window";
-import { caConfig } from "@/data/derived";
-import type { Project } from "@/data/resume";
+import type { CAConfig } from "@/data/derived";
+import type { ViewProject } from "@/data/view";
 import { caPath, runCA } from "@/lib/board/ca";
 import shared from "../sections.module.css";
 import { PrintoutFrame } from "./PrintoutFrame";
@@ -19,15 +19,15 @@ const CA_ROWS = 40;
  * place for calm / reduced motion / 2d / no-JS visitors and sits under the live print otherwise. The Window is a
  * direct child of the frame so its sticky range is the whole printout. Motion: the frame rises and its top rule draws
  * on enter (PrintoutFrame), the name reveals by clipped lines (Reveal); the window border draws itself (Window).
+ * Without a public website there is no domain and no button.
  */
-export function Printout({ project }: { project: Project }) {
-  const ca = caConfig[project.id];
+export function Printout({ project, ca }: { project: ViewProject; ca: CAConfig }) {
   const path = caPath(runCA(CA_WIDTH, ca.seed, ca.rule, CA_ROWS));
   const id = `project-${project.id}`;
   return (
     <PrintoutFrame id={id} className={clsx(styles.printout, "printout")} labelledBy={`${id}-title`}>
       <span className={clsx(styles.rule, "rule")} aria-hidden="true" />
-      <Window id={project.id} className={styles.window}>
+      <Window id={project.id} ca={ca} className={styles.window}>
         <svg
           className={styles.ca}
           viewBox={`0 0 ${CA_WIDTH} ${CA_ROWS}`}
@@ -47,29 +47,37 @@ export function Printout({ project }: { project: Project }) {
           </Reveal>
         </h3>
         <p className={clsx("mono text-mono", styles.meta)}>
-          {project.period}
-          <span aria-hidden="true"> · </span>
-          <span className="sr-only">, </span>
-          {project.domain}
+          {project.context}
+          {project.domain ? (
+            <>
+              <span aria-hidden="true"> · </span>
+              <span className="sr-only">, </span>
+              {project.domain}
+            </>
+          ) : null}
         </p>
         <p className={styles.blurb}>{project.blurb}</p>
         <ul className={shared.dashes} role="list">
-          {project.bullets.map((bullet) => (
-            <li key={bullet} className="bullet">
+          {project.bullets.map((bullet, i) => (
+            <li key={i} className="bullet">
               {bullet}
             </li>
           ))}
         </ul>
-        <ul className={clsx("cells", shared.tags)} role="list" aria-label="Tags">
-          {project.tags.map((tag) => (
-            <li key={tag} className="cell tag-cell">
-              {tag}
-            </li>
-          ))}
-        </ul>
-        <Button href={project.href} external className={styles.cta}>
-          Visit {project.domain}
-        </Button>
+        {project.tags.length > 0 ? (
+          <ul className={clsx("cells", shared.tags)} role="list" aria-label="Tags">
+            {project.tags.map((tag, i) => (
+              <li key={i} className="cell tag-cell">
+                {tag}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {project.href ? (
+          <Button href={project.href} external className={styles.cta}>
+            <span className={styles.ctaLabel}>{project.linkLabel ?? `Visit ${project.domain}`}</span>
+          </Button>
+        ) : null}
         <p className={styles.caption}>{ca.caption}</p>
       </div>
     </PrintoutFrame>

@@ -1,37 +1,54 @@
 /**
- * Build-time derivations from resume.ts (the only content source). Nothing here is typed by hand:
- * interlude words, SEEN IN cross-references, automaton rules/seeds, dot-meter counts and menu rows all come from the data.
+ * What the machine makes of the content: interlude words, SEEN IN cross-references, automaton rules and seeds, dot-meter
+ * counts and menu rows. Nothing here is typed by hand, so an edit to the content reaches all of it. The first half is pure
+ * (the sections and the in-page editor's preview call it with their view); the navigation at the end reads the published
+ * content.
  */
-import { education, experience, facts, links, profile, projects, sectionMeta, sections, skills, stats } from "./resume";
-import { fnv1a } from "@/lib/hash";
 import { withBase } from "@/lib/base";
-import { CA_RULES } from "@/lib/board/ca";
+import { CA_RULES, type CASpec } from "@/lib/board/ca";
 import type { SectionId } from "@/lib/board/types";
+import { fnv1a } from "@/lib/hash";
+import { links, profile, sectionMeta } from "./resume";
+import type { SiteView, ViewProfile } from "./view";
 
-export const SECTION_ORDER: SectionId[] = ["about", "experience", "projects", "stack", "education", "contact"];
+/** The page's headed sections, in order. */
+export type SheetId = Exclude<SectionId, "top">;
+export const SECTION_ORDER: readonly SheetId[] = ["about", "experience", "projects", "stack", "education", "contact"];
 
 const upper = (s: string) => s.toUpperCase();
 
 export interface Interlude {
   id: string;
-  before: SectionId;
+  /** the word the board spells in the gap */
   word: string;
 }
 
-/** The word the board spells in the gap BEFORE each sheet (docs/DESIGN.md §4.10). */
-export const INTERLUDES: Interlude[] = [
-  { id: "gap-about", before: "about", word: upper(`${stats[0].value}${stats[0].suffix}`) }, // 3 YRS
-  { id: "gap-experience", before: "experience", word: upper(`${stats[1].value} ${stats[1].label}`) }, // 2 COMPANIES
-  { id: "gap-projects", before: "projects", word: upper(`${stats[2].value} ${stats[2].label}`) }, // 3 PRODUCTS
-  { id: "gap-stack", before: "stack", word: upper((sections[3].annotation ?? "17 tools").split(" · ")[0]) }, // 17 TOOLS
-  { id: "gap-education", before: "education", word: upper(facts[2].value.split(",")[0]) }, // B.TECH
-  { id: "gap-contact", before: "contact", word: upper(sections[5].title[0]) }, // LET'S BUILD
-];
+/** the longest degree that reads as one word on the board (12 glyphs ≈ a phone's width) */
+const DEGREE_MAX = 12;
 
-export function interludeFor(before: SectionId): Interlude {
-  const found = INTERLUDES.find((i) => i.before === before);
-  if (!found) throw new Error(`no interlude before ${before}`);
-  return found;
+/** "B.TECH" when the facts name the degree in a word or two, else the year the course on top ends. */
+function educationWord({ facts, education }: SiteView): string {
+  const degree = facts
+    .find((f) => f.label.trim().toLowerCase() === "degree")
+    ?.value.split(",")[0]
+    .trim();
+  if (degree && degree.length <= DEGREE_MAX) return degree;
+  const [{ start, end }] = education;
+  return end === "present" ? `Since ${start}` : `Class of ${end}`;
+}
+
+/** The word the board spells in the gap BEFORE each sheet (docs/DESIGN.md §4.10). */
+export function interludes(view: SiteView): Record<SheetId, Interlude> {
+  const { stats, sections } = view;
+  const words: Record<SheetId, string> = {
+    about: `${stats[0].value}${stats[0].suffix}`, // 3+ YRS
+    experience: `${stats[1].value} ${stats[1].label}`, // 2 COMPANIES
+    projects: `${stats[2].value} ${stats[2].label}`, // 4 PRODUCTS
+    stack: sections.stack.annotation?.split(" · ")[0] ?? sections.stack.label, // 43 SKILLS
+    education: educationWord(view), // B.TECH
+    contact: sections.contact.title[0], // LET'S BUILD
+  };
+  return Object.fromEntries(SECTION_ORDER.map((id) => [id, { id: `gap-${id}`, word: upper(words[id]) }])) as Record<SheetId, Interlude>;
 }
 
 export interface SeenIn {
@@ -42,53 +59,38 @@ export interface SeenIn {
   anchor: string;
 }
 
-/** Skill item → where the résumé itself mentions it (case-insensitive exact tag match). Items without matches map to []. */
-export const seenIn: Record<string, SeenIn[]> = (() => {
-  const out: Record<string, SeenIn[]> = {};
-  for (const group of skills) {
-    for (const item of group.items) {
+/** Per skill group, per item: where the résumé itself mentions it (case-insensitive exact tag match). */
+export function seenIn({ skills, experience, projects }: Pick<SiteView, "skills" | "experience" | "projects">): SeenIn[][][] {
+  return skills.map((group) =>
+    group.items.map((item) => {
       const key = item.toLowerCase();
-      const refs: SeenIn[] = [];
-      for (const e of experience) {
-        if (e.tags.some((t) => t.toLowerCase() === key)) refs.push({ kind: "experience", id: e.id, label: e.company, anchor: `#experience-${e.id}` });
-      }
-      for (const p of projects) {
-        if (p.tags.some((t) => t.toLowerCase() === key)) refs.push({ kind: "project", id: p.id, label: p.name, anchor: `#project-${p.id}` });
-      }
-      out[item] = refs;
-    }
-  }
-  return out;
-})();
+      const has = (tags: readonly string[]) => tags.some((t) => t.toLowerCase() === key);
+      return [
+        ...experience.filter((e) => has(e.tags)).map((e): SeenIn => ({ kind: "experience", id: e.id, label: e.company, anchor: `#experience-${e.id}` })),
+        ...projects.filter((p) => has(p.tags)).map((p): SeenIn => ({ kind: "project", id: p.id, label: p.name, anchor: `#project-${p.id}` })),
+      ];
+    }),
+  );
+}
 
-export interface CAConfig {
-  rule: number;
-  seed: number;
-  /** caption text: ELEMENTARY CA · RULE 90 · SEED "YOT ECOMMERCE" */
+export interface CAConfig extends CASpec {
+  /** caption text: ELEMENTARY CA · RULE 90 · SEED "FLATFIT" */
   caption: string;
 }
 
-/** Automaton rule per project: RULES[fnv1a(tags) % 3], taking the next free rule on a collision (docs/DESIGN.md §7.4). */
-export const caConfig: Record<string, CAConfig> = (() => {
+/** Automaton per project, in page order: RULES[fnv1a(tags) % n], taking the next free rule on a collision (docs/DESIGN.md §7.4). */
+export function caConfigs(projects: readonly { name: string; tags: readonly string[] }[]): CAConfig[] {
   const taken = new Set<number>();
-  const out: Record<string, CAConfig> = {};
-  for (const p of projects) {
-    let idx = fnv1a(p.tags.join("|")) % CA_RULES.length;
-    let rule: number = CA_RULES[idx];
-    let tries = 0;
-    while (taken.has(rule) && tries < CA_RULES.length) {
-      idx = (idx + 1) % CA_RULES.length;
-      rule = CA_RULES[idx];
-      tries++;
-    }
+  return projects.map((p) => {
+    const from = fnv1a(p.tags.join("|")) % CA_RULES.length;
+    const order = CA_RULES.map((_, i) => CA_RULES[(from + i) % CA_RULES.length]);
+    const rule = order.find((r) => !taken.has(r)) ?? order[0];
     taken.add(rule);
-    out[p.id] = { rule, seed: fnv1a(p.name), caption: `ELEMENTARY CA · RULE ${rule} · SEED "${p.name.toUpperCase()}"` };
-  }
-  return out;
-})();
+    return { rule, seed: fnv1a(p.name), caption: `ELEMENTARY CA · RULE ${rule} · SEED "${p.name.toUpperCase()}"` };
+  });
+}
 
 export interface MeterSpec {
-  id: string;
   /** fully filled discs out of 25 */
   full: number;
   /** 0–1 fill of the next disc (0 = none) */
@@ -96,13 +98,29 @@ export interface MeterSpec {
   total: 25;
 }
 
-/** 25-disc meters: 67.4 % → 16 full + 0.85; 64 % → 16 full + 0. */
-export const meters: MeterSpec[] = education.map((e) => ({
-  id: e.id,
-  full: Math.floor(e.scoreValue / 4),
-  partial: Math.round(((e.scoreValue / 4) % 1) * 100) / 100,
-  total: 25,
-}));
+/** 25-disc meter for a percentage: 67.4 → 16 full + 0.85; 64 → 16 full + 0. */
+export function meterFor(percent: number): MeterSpec {
+  return { full: Math.floor(percent / 4), partial: Math.round(((percent / 4) % 1) * 100) / 100, total: 25 };
+}
+
+export interface HeroCta {
+  label: string;
+  href: string;
+  /** digit accelerator while the hero is in view */
+  key: "1" | "2" | "3";
+  variant: "ink" | "text";
+  external?: boolean;
+}
+
+export function heroCtas({ email, resumePdf }: Pick<ViewProfile, "email" | "resumePdf">): HeroCta[] {
+  return [
+    { label: "View projects", href: "#projects", key: "1", variant: "ink" },
+    { label: "Email", href: `mailto:${email}`, key: "2", variant: "ink" },
+    { label: "Résumé (PDF)", href: withBase(resumePdf), key: "3", variant: "text", external: true },
+  ];
+}
+
+// ---------------------------------------------------------------------------------- navigation (the published content)
 
 export interface MenuRow {
   index: string;
@@ -113,7 +131,7 @@ export interface MenuRow {
 
 export const menuRows: MenuRow[] = [
   { index: "00", id: "top", label: "Home", href: "#top" },
-  ...sections.map((s) => ({ index: s.index, id: s.id as SectionId, label: s.label, href: `#${s.id}` })),
+  ...SECTION_ORDER.map((id) => ({ index: sectionMeta[id].index, id, label: sectionMeta[id].label, href: `#${id}` })),
 ];
 
 export interface MenuLink {
@@ -135,18 +153,3 @@ export function readoutLabel(id: SectionId): string {
   const m = sectionMeta[id];
   return `${m.index} ${m.label.toUpperCase()}`;
 }
-
-export interface HeroCta {
-  label: string;
-  href: string;
-  /** digit accelerator while the hero is in view */
-  key: "1" | "2" | "3";
-  variant: "ink" | "text";
-  external?: boolean;
-}
-
-export const heroCtas: HeroCta[] = [
-  { label: "View projects", href: "#projects", key: "1", variant: "ink" },
-  { label: "Email", href: `mailto:${profile.email}`, key: "2", variant: "ink" },
-  { label: "Résumé (PDF)", href: withBase(profile.resumePdf), key: "3", variant: "text", external: true },
-];

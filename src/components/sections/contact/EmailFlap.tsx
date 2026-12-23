@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FlapText } from "@/components/flap/FlapText";
-import { profile } from "@/data/resume";
 import { useClipboard } from "@/hooks/useClipboard";
 import { useUI } from "@/store/ui";
 import styles from "./contact.module.css";
@@ -10,14 +9,14 @@ import styles from "./contact.module.css";
 const COPIED_TEXT = "COPIED — TAP TO MAIL";
 /** how long the copied state (and the second-click mailto window) lasts */
 const COPIED_MS = 1600;
-const MAILTO = `mailto:${profile.email}`;
 
 /**
  * The email as a giant split-flap button: the first click copies the address and flips the cells to
  * "COPIED — TAP TO MAIL" for 1.6 s; a second click inside that window opens the mail app. If the clipboard is
  * unavailable the click falls through to mailto: so the button never does nothing.
  */
-export function EmailFlap() {
+export function EmailFlap({ email }: { email: string }) {
+  const mailto = `mailto:${email}`;
   const { copy } = useClipboard();
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
@@ -25,12 +24,12 @@ export function EmailFlap() {
 
   const onClick = async () => {
     if (copied) {
-      window.location.href = MAILTO;
+      window.location.href = mailto;
       return;
     }
-    const ok = await copy(profile.email);
+    const ok = await copy(email);
     if (!ok) {
-      window.location.href = MAILTO;
+      window.location.href = mailto;
       return;
     }
     setCopied(true);
@@ -46,13 +45,13 @@ export function EmailFlap() {
         className={styles.emailButton}
         onClick={onClick}
         data-cursor
-        aria-label={copied ? "Email copied. Press again to open your mail app." : `Copy email address ${profile.email}`}
+        aria-label={copied ? "Email copied. Press again to open your mail app." : `Copy email address ${email}`}
       >
         <FlapText
-          text={copied ? COPIED_TEXT : profile.email}
+          text={copied ? COPIED_TEXT : email}
           size="email"
           animate="change"
-          label={copied ? "Copied — tap to mail" : profile.email}
+          label={copied ? "Copied — tap to mail" : email}
           className={styles.emailFlap}
         />
       </button>

@@ -48,14 +48,20 @@
 }
 .cell {
   display: block;
+  min-width: 0;
   padding: 0;
+  overflow-wrap: anywhere;
+}
+/* no score: nothing to leave room for */
+.score:empty {
+  display: none;
 }
 .period {
   font-family: var(--font-martian), ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: var(--t-mono);
   color: var(--ink-2);
 }
-.score {
+.score:not(:empty) {
   display: grid;
   gap: 8px;
   margin-top: 8px;

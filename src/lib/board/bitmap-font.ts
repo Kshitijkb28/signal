@@ -4,7 +4,8 @@
  * favicon / OG monogram, so it is pure data + integer arithmetic: framework-free, SSR-safe, no DOM.
  *
  * Glyph set: `A–Z 0–9 space . ' - / : + &` (the spec's set) plus `( ) , ! ? @` for the phone menu's link labels.
- * Input is normalised first: lower case folds to upper case and diacritics are stripped (`Résumé` → `RESUME`).
+ * Input is normalised first: lower case folds to upper case, diacritics are stripped (`Résumé` → `RESUME`) and
+ * typographic punctuation becomes its plain form (`’` → `'`, `–` → `-`).
  * Anything else renders as a 5×7 outlined box.
  *
  * Widths: `measure(text) = 6 · glyphs − 1` (the last glyph's spacing column is dropped), so `KSHITIJ` = 41,
@@ -488,6 +489,8 @@ export function normalizeText(text: string): string {
   return text
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u2010-\u2015]/g, "-")
     .toUpperCase();
 }
 

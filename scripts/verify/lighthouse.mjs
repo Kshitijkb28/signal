@@ -15,14 +15,14 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { CHROME, GPU_ARGS } from "./chrome.mjs";
 
 const args = process.argv.slice(2);
 const url = (args.find((a) => !a.startsWith("--")) ?? "http://localhost:3100").replace(/\/$/, "");
 const dryRun = args.includes("--dry-run");
 const tiersArg = args.find((a) => a.startsWith("--tiers="));
 const TIERS = tiersArg ? tiersArg.slice("--tiers=".length).split(",") : ["low", "mid", "high", "2d", "static"];
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const CHROME_FLAGS = "--headless=new --use-angle=metal --ignore-gpu-blocklist";
+const CHROME_FLAGS = ["--headless=new", ...GPU_ARGS].join(" ");
 const outDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "out/lighthouse");
 mkdirSync(outDir, { recursive: true });
 

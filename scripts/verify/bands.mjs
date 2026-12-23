@@ -14,11 +14,9 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { CHROME, CHROME_ARGS, PHONE_UA } from "./chrome.mjs";
 
 const url = (process.argv[2] ?? "http://localhost:3100").replace(/\/$/, "");
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const CHROME_ARGS = ["--use-angle=metal", "--ignore-gpu-blocklist"];
-const PHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 const outDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "out/bands");
 mkdirSync(outDir, { recursive: true });
 

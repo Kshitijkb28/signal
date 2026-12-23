@@ -1,7 +1,16 @@
 import { fnv1a, mulberry32 } from "@/lib/hash";
 
-/** Rule list in priority order; a project whose hash lands on a taken rule takes the next free one (docs/DESIGN.md §7.4). */
-export const CA_RULES = [110, 90, 30] as const;
+/**
+ * Rule list in priority order; a project whose hash lands on a taken rule takes the next free one (docs/DESIGN.md §7.4).
+ * As many rules as there can be projects (LIMITS.projects.max), so no two ever print the same automaton.
+ */
+export const CA_RULES = [110, 90, 30, 150, 60, 54] as const;
+
+/** What a project window prints: an elementary automaton from a seeded first row. */
+export interface CASpec {
+  rule: number;
+  seed: number;
+}
 
 /** Seed row: each cell on with probability `density`, deterministic from `seed`. Never fully empty. */
 export function seedRow(width: number, seed: number, density = 0.08): Uint8Array {

@@ -49,6 +49,7 @@ describe("glyph set", () => {
     expect(glyphOf("·")).toBe(BOX_GLYPH);
     expect(render(BOX_GLYPH, 5)).toEqual(["#####", "#...#", "#...#", "#...#", "#...#", "#...#", "#####"]);
     expect(normalizeText("Résumé (PDF)")).toBe("RESUME (PDF)");
+    expect(normalizeText("Let’s build – now")).toBe("LET'S BUILD - NOW");
     expect(glyphOf("é")).toBe(glyphOf("E"));
     expect(hasGlyph("k")).toBe(true);
     expect(hasGlyph("@")).toBe(true);

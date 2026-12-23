@@ -657,7 +657,9 @@ html[data-theme="night"] {
     font-size: var(--t-mono);
     font-weight: 400;
     line-height: 1.2;
-    white-space: nowrap;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     color: var(--ink-2);
     background-color: var(--paper-2);
     border: 1px solid var(--line);
@@ -832,6 +834,14 @@ html[data-theme="night"] {
   .theme-disc__face--b {
     border: 1px solid currentColor;
     transform: rotateX(180deg);
+  }
+
+  /* the owner's Edit button, bottom right (EditEntry.tsx: only ever rendered for a signed-in owner) */
+  .edit-entry {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 40;
   }
 
   /* ---------- responsive ---------- */
@@ -1016,6 +1026,28 @@ html[data-menu="open"] .site-header {
 @keyframes hold-safety {
   to {
     opacity: 1;
+  }
+}
+
+/* ---------- the in-page editor (`?edit`; its own styles are in components/editor) ----------
+   The edit bar takes the header's place; below 64rem its buttons cover the bottom of the screen. From 80rem its form
+   stands beside the page: the page makes room, and the largest type and the gutters come down to the narrower column. */
+html[data-editing] .site-header {
+  display: none;
+}
+@media (width < 64rem) {
+  html[data-editing] body {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 80rem) {
+  html[data-editor-panel] {
+    --gutter: 40px;
+    --t-hero: clamp(3rem, 7.2vw, 10.5rem);
+    --t-3: clamp(2.2rem, 1.2rem + 1.8vw, 3.4rem);
+  }
+  html[data-editor-panel] body {
+    padding-right: min(440px, 38vw);
   }
 }
 

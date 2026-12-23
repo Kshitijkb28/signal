@@ -28,9 +28,21 @@ export interface FlapTextProps {
 /** Per-cell stagger by preset (§6.1 readout 30, §7.2 titles 35, §7.5 board 28, §7.7 email row by row). */
 const DEFAULT_STAGGER: Record<FlapSize, number> = { readout: 30, title: 35, board: 28, email: 30, menu: 30 };
 
-/** Cells are code points (never UTF-16 halves); word tiles never split a word. */
+/** the longest word on one tile: 22 glyphs of the board preset fill a 320 px phone's column */
+const TILE_MAX = 22;
+
+/** Cells are code points (never UTF-16 halves); word tiles split only a word that no phone could show on one tile. */
 function unitsOf(text: string, mode: "cells" | "words"): string[] {
-  return mode === "words" ? text.split(/\s+/).filter(Boolean) : Array.from(text);
+  if (mode === "cells") return Array.from(text);
+  return text
+    .split(/\s+/)
+    .filter(Boolean)
+    .flatMap((word) => {
+      const glyphs = Array.from(word);
+      const tiles: string[] = [];
+      for (let i = 0; i < glyphs.length; i += TILE_MAX) tiles.push(glyphs.slice(i, i + TILE_MAX).join(""));
+      return tiles;
+    });
 }
 
 /**

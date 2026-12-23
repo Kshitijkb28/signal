@@ -8,11 +8,14 @@
     "start": "next start -p 3100",
     "lint": "eslint",
     "build:static": "STATIC_EXPORT=1 next build",
+    "test": "vitest run",
     "icons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/make-icons.mjs",
     "verify:overflow": "node scripts/verify/overflow.mjs",
     "verify:bands": "node scripts/verify/bands.mjs",
     "verify:contrast": "node scripts/verify/contrast.mjs",
-    "verify:lighthouse": "node scripts/verify/lighthouse.mjs"
+    "verify:lighthouse": "node scripts/verify/lighthouse.mjs",
+    "verify:editor": "node scripts/verify/editor.mjs",
+    "verify:publish": "node scripts/verify/publish.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

@@ -1,22 +1,17 @@
 "use client";
 
 import clsx from "clsx";
-import { experience } from "@/data/resume";
 import { useRegion } from "@/hooks/useRegion";
 import { bus } from "@/lib/board/bus";
 import { useScrollFrame } from "../useScrollFrame";
 import styles from "./experience.module.css";
 
-const years = experience.map((e) => Number(e.start.slice(0, 4)));
-const FIRST_YEAR = String(Math.min(...years));
-const LAST_YEAR = String(Math.max(...years));
-
 /**
  * The exposed 56 px column left of the Experience sheet (≥ lg), registered as the `strip-experience` region where the
- * board draws the dotted tape, labelled with the ledger's first and last years. Also writes the scrubbed `tape`
- * progress of the sheet: 0 when its top reaches the viewport bottom, 1 when its bottom leaves the viewport top.
+ * board draws the dotted tape, labelled with the years the ledger's first and last roles began. Also writes the scrubbed
+ * `tape` progress of the sheet: 0 when its top reaches the viewport bottom, 1 when its bottom leaves the viewport top.
  */
-export function TapeStrip() {
+export function TapeStrip({ first, last }: { first: string; last: string }) {
   const ref = useRegion<HTMLDivElement>("strip-experience", "strip");
   useScrollFrame(() => {
     const sheet = ref.current?.parentElement;
@@ -27,8 +22,8 @@ export function TapeStrip() {
   });
   return (
     <div ref={ref} className={clsx("strip", styles.strip)} data-board aria-hidden="true">
-      <span className={styles.stripLabel}>{FIRST_YEAR}</span>
-      <span className={styles.stripLabel}>{LAST_YEAR}</span>
+      <span className={styles.stripLabel}>{first}</span>
+      <span className={styles.stripLabel}>{last}</span>
     </div>
   );
 }

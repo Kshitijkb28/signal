@@ -70,9 +70,10 @@
 }
 
 @media (min-width: 64rem) {
+  /* the group column fits the longest label: --label-cells × (0.72em cell + 0.06em gap) at the board's 1.05rem */
   .row {
     display: grid;
-    grid-template-columns: 3rem 11rem minmax(0, 1fr);
+    grid-template-columns: 3rem calc(var(--label-cells, 13) * 0.82rem) minmax(0, 1fr);
     align-items: center;
     gap: 0 16px;
     min-height: 56px;

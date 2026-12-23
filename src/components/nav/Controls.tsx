@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { bus } from "@/lib/board/bus";
 import type { Theme } from "@/lib/board/types";
+import { isEditing } from "@/lib/editing";
 import { applyCalm, applyTheme, readTheme } from "@/lib/theme";
 import { useUI } from "@/store/ui";
 
@@ -72,7 +73,7 @@ export function Controls() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "t" && e.key !== "T") return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.isComposing) return;
-      if (isTyping(e.target) || document.querySelector("dialog[open]") || useUI.getState().menuOpen) return;
+      if (isTyping(e.target) || isEditing() || document.querySelector("dialog[open]") || useUI.getState().menuOpen) return;
       void toggleTheme();
     };
     window.addEventListener("keydown", onKey);

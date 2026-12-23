@@ -33,6 +33,7 @@
 .eyebrow {
   margin: 0;
   min-height: max(4svh, 24px);
+  overflow-wrap: anywhere;
 }
 
 .h1 {
@@ -74,6 +75,7 @@ html[data-capture="on"] .h1 {
   max-width: 30ch;
   font-size: var(--t-body);
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .ctas {

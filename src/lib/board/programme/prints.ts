@@ -5,7 +5,6 @@
  * are recomputed from it; printed rows stay. Leaving a printout flips its window blank bottom-up. The windows are
  * sticky, so the printed rows follow the hole whenever it moves.
  */
-import { caConfig } from "@/data/derived";
 import { perturbRow, seedRow, stepRow } from "../ca";
 import { bus } from "../bus";
 import { documentRectToCells } from "../compositor";
@@ -46,7 +45,7 @@ export class Prints {
     for (const region of this.m.regions()) {
       if (region.kind !== "hole" || !region.id.startsWith(PREFIX)) continue;
       const id = region.id.slice(PREFIX.length);
-      const config = caConfig[id];
+      const config = region.ca;
       if (!config) continue;
       const cells = region.rect.w > 0 && region.rect.h > 0 ? documentRectToCells(region.rect, 0, f.scrollY, grid, "inner") : null;
       let st = this.states.get(id);

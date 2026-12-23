@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "site": {
+    "title": "Kshitij Bhardwaj — Software Engineer",
+    "description": "Software engineer in Gurugram, India with 3+ years of experience building web applications and REST APIs with Python, Node.js, PHP and React — production services with FastAPI and Django, PostgreSQL query optimization and AI-powered search.",
+    "year": 2026,
+    "keywords": [
+      "Kshitij Bhardwaj",
+      "Software Engineer",
+      "Backend Developer",
+      "Full-Stack Developer",
+      "Gurugram",
+      "Python",
+      "FastAPI",
+      "Django",
+      "Node.js",
+      "PHP",
+      "Laravel",
+      "React",
+      "PostgreSQL",
+      "LangGraph",
+      "Rust"
+    ]
+  },
+  "profile": {
+    "name": "Kshitij Bhardwaj",
+    "firstName": "Kshitij",
+    "lastName": "Bhardwaj",
+    "initials": "KB",
+    "role": "Software Engineer",
+    "city": "Gurugram",
+    "location": "Gurugram, India",
+    "timezone": "Asia/Kolkata",
+    "email": "kshitijbhardwajkb28@gmail.com",
+    "phone": "+91 97299 16844",
+    "yearsExperience": 3,
+    "eyebrow": "Software Engineer · Gurugram, India",
+    "hook": "3+ years building web applications and REST APIs with Python, Node.js, PHP and React — from FastAPI and Django services to AI-powered search.",
+    "summary": [
+      "Software engineer with 3+ years of experience building web applications and REST APIs using Python, Node.js, PHP and React.js.",
+      "My experience includes building production services with FastAPI and Django, optimizing PostgreSQL queries and integrating AI-powered search. I also built a chatbot that lets clients query business data in natural language using FastAPI, LangGraph, OpenAI and Redis."
+    ],
+    "latestLine": "Most recently at Ethara AI I designed and developed backend services and REST APIs with FastAPI and Django to power AI features in production, and integrated LLMs and RAG workflows using OpenAI and LangChain.",
+    "resumePdf": "/Kshitij-Bhardwaj-Resume.pdf"
+  },
+  "links": {
+    "site": {
+      "label": "kshitijkb28.github.io",
+      "href": "https://kshitijkb28.github.io"
+    },
+    "linkedin": {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/kshitij-bhardwaj-067240232"
+    },
+    "github": {
+      "label": "GitHub",
+      "href": "https://github.com/Kshitijkb28"
+    }
+  },
+  "experience": [
+    {
+      "id": "ethara",
+      "company": "Ethara AI",
+      "href": "https://www.ethara.ai/",
+      "location": "Gurugram",
+      "role": "Software Engineer",
+      "start": "2026-01",
+      "end": "2026-11",
+      "bullets": [
+        "Designed and developed scalable backend services and REST APIs with FastAPI and Django to power AI features in production.",
+        "Designed PostgreSQL data models and optimized queries to speed up data retrieval and improve system reliability.",
+        "Integrated large language models and retrieval-augmented generation (RAG) workflows using OpenAI and LangChain to automate content generation and power intelligent search.",
+        "Worked with product managers, designers and frontend engineers to translate requirements into tested, maintainable features in React.js and Next.js.",
+        "Implemented automated tests and continuous integration and delivery (CI/CD) pipelines to catch regressions before deployment and reduce release risk."
+      ],
+      "tags": [
+        "Python",
+        "FastAPI",
+        "Django",
+        "PostgreSQL",
+        "OpenAI",
+        "LangChain",
+        "React",
+        "Next.js",
+        "CI/CD"
+      ]
+    },
+    {
+      "id": "mind2web",
+      "company": "Mind2web LLP",
+      "href": "https://mind2web.io/",
+      "location": "Mohali",
+      "role": "Software Engineer",
+      "start": "2023-08",
+      "end": "2025-10",
+      "bullets": [
+        "Delivered features and fixed critical production bugs across 3 client platforms (Yot E-commerce, Remodely, Service Points), spanning backend APIs, databases, background jobs and front-end UI.",
+        "Built an AI-powered client-portal chatbot for querying business data using FastAPI, LangGraph and OpenAI GPT, with Redis caching to reduce repeated database queries.",
+        "Set up and administered Linux servers, configured Apache/Nginx, PHP and Node.js environments, and deployed multiple projects with security, monitoring and performance tuning."
+      ],
+      "tags": [
+        "PHP",
+        "Laravel",
+        "Node.js",
+        "FastAPI",
+        "LangGraph",
+        "OpenAI GPT",
+        "Redis",
+        "Linux",
+        "Nginx",
+        "Apache"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "servicepoints",
+      "name": "Service Points",
+      "href": "https://app.servicepoints.nl",
+      "context": "Mind2web client",
+      "blurb": "A chatbot that lets clients ask for sales, orders and other business metrics in plain language, plus real-time chat and performance charts.",
+      "bullets": [
+        "Developed a natural-language-to-database-query chatbot that enables clients to retrieve sales, order and other business metrics directly from the client portal.",
+        "Orchestrated query generation and execution using LangGraph and OpenAI GPT, guided by example queries, and returned results in natural language through a FastAPI service.",
+        "Implemented Redis caching for repeated questions to avoid redundant database queries and reduce database load.",
+        "Built real-time chat features using Node.js, WebSockets and CKEditor.",
+        "Built charts showing 7-day page-load trends from response times collected via automated cURL requests."
+      ],
+      "tags": [
+        "FastAPI",
+        "LangGraph",
+        "OpenAI GPT",
+        "Redis",
+        "Node.js",
+        "WebSockets",
+        "CKEditor"
+      ]
+    },
+    {
+      "id": "flatfit",
+      "name": "FlatFit",
+      "href": "https://play.google.com/store/apps/details?id=com.napnix.flatfit",
+      "domain": "Google Play",
+      "linkLabel": "View on Google Play",
+      "context": "Mobile app",
+      "blurb": "A live flatmate-matching app: the History tab, end to end — from a Rust (Axum) API to the React Native screen.",
+      "bullets": [
+        "Built the full-stack History tab in a live flatmate-matching app, showing every profile a user liked or passed.",
+        "Added a paginated Rust (Axum) API endpoint that flags matches, filters out blocked, hidden and inactive profiles, and never reveals who passed on the user.",
+        "Built the React Native screen with day grouping, match labels, tap-to-chat and a “Like instead” action for passes."
+      ],
+      "tags": [
+        "Rust",
+        "Axum",
+        "sqlx",
+        "MariaDB",
+        "React Native (Expo)",
+        "TypeScript"
+      ]
+    },
+    {
+      "id": "yot",
+      "name": "Yot E-commerce",
+      "href": "https://fuse.systems",
+      "context": "Mind2web client",
+      "blurb": "Search, workflows, notifications and product management for an e-commerce platform.",
+      "bullets": [
+        "Improved product search, workflows and notifications by integrating Meilisearch, Ragic DB and Twilio; built product-management features secured with OAuth2 authentication.",
+        "Built background jobs that fetch data from third-party suppliers and automatically update product information."
+      ],
+      "tags": [
+        "PostgreSQL",
+        "Meilisearch",
+        "Twilio",
+        "Ragic",
+        "OAuth2"
+      ]
+    },
+    {
+      "id": "remodely",
+      "name": "Remodely",
+      "href": "https://remodely.com",
+      "context": "Mind2web client",
+      "blurb": "Service booking, dashboards and a customer design flow for bathrooms and interiors.",
+      "bullets": [
+        "Built service-booking and dashboard modules, and a flow that lets customers design bathrooms and interiors."
+      ],
+      "tags": [
+        "Laravel",
+        "MySQL",
+        "PHP"
+      ]
+    }
+  ],
+  "projectsNote": "web & mobile",
+  "skills": [
+    {
+      "id": "languages",
+      "label": "Languages",
+      "items": [
+        "Python",
+        "PHP",
+        "JavaScript",
+        "TypeScript",
+        "Rust",
+        "SQL"
+      ]
+    },
+    {
+      "id": "backend",
+      "label": "Backend",
+      "items": [
+        "FastAPI",
+        "Flask",
+        "Laravel",
+        "Node.js",
+        "Axum",
+        "REST APIs",
+        "WebSockets",
+        "OAuth2",
+        "Background Jobs"
+      ]
+    },
+    {
+      "id": "frontend",
+      "label": "Frontend & Mobile",
+      "items": [
+        "React",
+        "React Native (Expo)",
+        "HTML5",
+        "CSS3",
+        "Bootstrap"
+      ]
+    },
+    {
+      "id": "data",
+      "label": "Databases & Search",
+      "items": [
+        "PostgreSQL",
+        "MySQL",
+        "MariaDB",
+        "MongoDB",
+        "Meilisearch",
+        "Redis"
+      ]
+    },
+    {
+      "id": "ai",
+      "label": "AI / LLM",
+      "items": [
+        "LLM Evaluation",
+        "RL Environments",
+        "Rubric-based Grading",
+        "Prompt Engineering",
+        "LLM Integration",
+        "LangGraph",
+        "OpenAI GPT"
+      ]
+    },
+    {
+      "id": "devops",
+      "label": "DevOps & Cloud",
+      "items": [
+        "Docker",
+        "Linux Server Administration",
+        "Nginx",
+        "Apache",
+        "AWS S3",
+        "Git",
+        "GitHub"
+      ]
+    },
+    {
+      "id": "integrations",
+      "label": "Integrations",
+      "items": [
+        "Twilio",
+        "Ragic",
+        "CKEditor"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "piet",
+      "school": "Panipat Institute of Engineering and Technology",
+      "degree": "Bachelor of Technology",
+      "field": "Computer Science",
+      "score": "67.4%",
+      "start": "2019",
+      "end": "2023"
+    }
+  ],
+  "facts": [
+    {
+      "label": "Experience",
+      "value": "3+ years"
+    },
+    {
+      "label": "Based in",
+      "value": "Gurugram, India"
+    },
+    {
+      "label": "Degree",
+      "value": "B.Tech, Computer Science"
+    },
+    {
+      "label": "Focus",
+      "value": "Backend & full-stack development"
+    }
+  ],
+  "titles": {
+    "about": [
+      "Full stack",
+      "by trade."
+    ],
+    "experience": [
+      "Where I have",
+      "shipped."
+    ],
+    "projects": [
+      "Selected",
+      "work."
+    ],
+    "stack": [
+      "Tools I",
+      "reach for."
+    ],
+    "education": [
+      "Where it",
+      "started."
+    ],
+    "contact": [
+      "Let's build",
+      "something."
+    ]
+  }
+}

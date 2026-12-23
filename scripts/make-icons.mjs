@@ -4,33 +4,32 @@
  * (docs/DESIGN.md §2 monogram row, §3.1 palette, §4.4 bitmap font, §10 static-export rules, §11).
  *
  * The glyphs come from the board's own font module (src/lib/board/bitmap-font.ts — the same bitmaps the live machine
- * flips, so the files cannot drift from it) and every string from the résumé (src/data/resume.ts, the only content
- * source). It writes:
+ * flips, so the files cannot drift from it) and every string from the résumé (src/data/content.json, the only content
+ * source; the deploy workflow redraws the share card from it on every publish). It writes:
  *   src/app/icon.svg                the KB monogram: ivory discs on an ink square, off cells faint (viewBox 0 0 64 64)
  *   src/app/icon.png                the same design rasterised at 64 × 64
  *   src/app/apple-icon.png          the same design at 180 × 180 with 12 % padding, fully opaque
  *   src/app/opengraph-image.png     1200 × 630: the name and role spelled on an ink field of off-discs
  *   src/app/opengraph-image.alt.txt
  *
- * Rasterisation goes through playwright-core driving the system Chrome (headless, Metal ANGLE) over a self-contained
+ * Rasterisation goes through playwright-core driving the system Chrome (scripts/verify/chrome.mjs) over a self-contained
  * HTML string: inline CSS, no fonts — every glyph is discs, not type. The outputs are static files that Next.js picks
  * up from src/app and serves with their extensions (generated metadata routes are extensionless, which GitHub Pages
  * would serve as octet-stream).
  *
- * Usage: npm run icons   (node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/make-icons.mjs — Node strips the
- * types from the two .ts imports itself; the flag only silences its "add type: module" hint, which the package's
+ * Usage: npm run icons [-- --only=og]   (`--only=og`: the share card and its alt text alone. Node strips the types
+ * from the .ts import itself; the --disable-warning flag only silences its "add type: module" hint, which the package's
  * CommonJS default triggers for every ESM-syntax .ts file it loads). The generators are exported for scripts/verify.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
-import { profile } from "../src/data/resume.ts";
-import { ADVANCE, GLYPH_H, GLYPH_W, glyphOf, hasGlyph } from "../src/lib/board/bitmap-font.ts";
+import { ADVANCE, GLYPH_H, GLYPH_W, glyphOf, hasGlyph, normalizeText } from "../src/lib/board/bitmap-font.ts";
+import { CHROME, CHROME_ARGS } from "./verify/chrome.mjs";
 
-const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const CHROME_ARGS = ["--use-angle=metal", "--ignore-gpu-blocklist"];
+const { profile } = JSON.parse(readFileSync(new URL("../src/data/content.json", import.meta.url), "utf8"));
 
 /** §3.1 day palette. The identity files are always ivory-on-ink, whatever theme the page is in. */
 export const INK = "#121212";
@@ -49,9 +48,10 @@ export const APPLE = { size: 180, pad: 0.12 };
 /**
  * OG layout on a 63-column board (pitch 19.05 px, 33 rows, 8 px discs): the name on two 5×7 lines at an 8-cell
  * gutter (BHARDWAJ is 47 cells → 892 px of discs), one ultramarine cursor cell after it, and the role on a finer
- * grid below whose lit extent equals the name's (FULL STACK DEVELOPER is 119 cells → a 7.5 px pitch, 6.3 px discs);
- * that band shows the finer grid's own off cells. Rows: 6 off, 7 + 2 + 7 name, 2 off, 3 band, 6 off — the three
- * lines share one two-row rhythm and the block sits centred.
+ * grid below that spans exactly the name's extent: as many cells as the role needs, but never so few that the line
+ * outgrows its band (SOFTWARE ENGINEER is 101 cells on a grid of 110 → an 8.1 px pitch, 6.8 px discs); the band shows
+ * the finer grid's own off cells. Rows: 6 off, 7 + 2 + 7 name, 2 off, 3 band, 6 off — the three lines share one
+ * two-row rhythm and the block sits centred.
  */
 export const OG = {
   width: 1200,
@@ -153,11 +153,14 @@ export function ogSvg() {
   // The cursor: one charged cell one column past the name, on its baseline row.
   lit.set(key(gutter + last.cols + 1, lastRow + last.rows - 1), SIGNAL);
 
-  // The subtitle on a finer grid: its lit extent (first disc's left edge to last disc's right edge) equals the name's.
-  const subtitle = spell(profile.role.toUpperCase());
+  // The subtitle on a finer grid whose extent (first disc's left edge to last disc's right edge) equals the name's. The
+  // role starts at its left; a short one leaves off cells on the right instead of growing out of the band.
+  const subtitle = spell(normalizeText(profile.role));
   const nameCols = Math.max(first.cols, last.cols);
   const extent = (nameCols - 1 + 2 * DISC) * pitch;
-  const subPitch = extent / (subtitle.cols - 1 + 2 * DISC);
+  const maxPitch = (OG.subtitleRows * pitch) / subtitle.rows;
+  const subCols = Math.max(subtitle.cols, Math.ceil(extent / maxPitch + 1 - 2 * DISC));
+  const subPitch = extent / (subCols - 1 + 2 * DISC);
   const subR = DISC * subPitch;
   const bandRow = lastRow + last.rows + OG.subtitleGap;
   const subLeft = cx(gutter) - r + subR - subPitch / 2;
@@ -170,7 +173,7 @@ export function ogSvg() {
   const subOff = [];
   const subDiscs = [];
   for (let y = 0; y < subtitle.rows; y++) {
-    for (let c = 0; c < subtitle.cols; c++) {
+    for (let c = 0; c < subCols; c++) {
       const disc = circle(subLeft + (c + 0.5) * subPitch, subTop + (y + 0.5) * subPitch, subR);
       (subOn.has(key(c, y)) ? subDiscs : subOff).push(disc);
     }
@@ -216,6 +219,7 @@ function pageHtml(svg, width, height) {
  */
 async function rasterise(browser, svg, width, height) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+  page.setDefaultTimeout(120_000); // a busy machine is not a failure
   try {
     await page.setContent(pageHtml(svg, width, height), { waitUntil: "load" });
     return await page.screenshot({ type: "png", clip: { x: 0, y: 0, width, height } });
@@ -226,6 +230,7 @@ async function rasterise(browser, svg, width, height) {
 
 async function main() {
   if (!existsSync(CHROME)) throw new Error(`make-icons: Chrome not found at ${CHROME}`);
+  const onlyOg = process.argv.includes("--only=og");
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const app = path.join(root, "src", "app");
   await mkdir(app, { recursive: true });
@@ -239,9 +244,13 @@ async function main() {
   let outputs;
   try {
     outputs = [
-      ["icon.svg", Buffer.from(iconSvg)],
-      ["icon.png", await rasterise(browser, iconSvg, ICON.size, ICON.size)],
-      ["apple-icon.png", await rasterise(browser, appleSvg, APPLE.size, APPLE.size)],
+      ...(onlyOg
+        ? []
+        : /** @type {Array<[string, Buffer]>} */ ([
+            ["icon.svg", Buffer.from(iconSvg)],
+            ["icon.png", await rasterise(browser, iconSvg, ICON.size, ICON.size)],
+            ["apple-icon.png", await rasterise(browser, appleSvg, APPLE.size, APPLE.size)],
+          ])),
       ["opengraph-image.png", await rasterise(browser, og.svg, OG.width, OG.height)],
       ["opengraph-image.alt.txt", Buffer.from(og.alt)],
     ];

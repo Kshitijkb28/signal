@@ -16,8 +16,13 @@ footer.footer {
   flex-wrap: wrap;
   align-items: center;
   gap: 0 6px;
+  min-width: 0;
   min-height: 44px;
   margin: 0;
+  overflow-wrap: anywhere;
+}
+.col > span {
+  min-width: 0;
 }
 .name {
   font-weight: 700;
@@ -40,8 +45,10 @@ footer.footer {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
+  overflow-wrap: anywhere;
 }
 .icon {
+  flex: none;
   width: 1em;
   height: 1em;
 }

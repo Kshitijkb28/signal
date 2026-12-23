@@ -37,6 +37,7 @@
 .stamp {
   position: relative;
   display: inline-block;
+  max-width: 100%;
 }
 .stampBlock {
   position: absolute;
@@ -52,6 +53,10 @@
   gap: 0 8px;
   margin: 0;
   font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.roleLine > span {
+  min-width: 0;
 }
 .sep {
   color: var(--ink-2);

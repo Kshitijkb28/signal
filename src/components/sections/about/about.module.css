@@ -21,6 +21,7 @@
 }
 .nowLine {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .nowLink {
   display: inline-flex;
@@ -33,11 +34,20 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
+.nowCompany {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .icon {
+  flex: none;
   width: 1em;
   height: 1em;
 }
 
+.summary,
+.summary2 {
+  overflow-wrap: anywhere;
+}
 .summary {
   margin: 0;
   max-width: 44ch;
@@ -49,7 +59,7 @@
   max-width: 64ch;
 }
 
-/* facts: a real table laid out as 1 × 4 cells (2 × 2 from 360 px); ARIA roles keep the table semantics */
+/* facts: a real table laid out as one column of cells (two from 360 px); ARIA roles keep the table semantics */
 .facts {
   display: block;
   width: 100%;
@@ -83,16 +93,16 @@
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
-/* inline in the value's sentence; the vertical padding only grows its hit box to 44 px (inline padding never moves lines) */
-.factLink {
-  padding-block: 12px;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+.facts th {
+  overflow-wrap: anywhere;
 }
 @media (min-width: 22.5rem) {
   .facts tbody {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* an odd number of facts: the last one takes the whole row, so the grid never ends on an empty cell */
+  .facts tr:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 
@@ -117,6 +127,7 @@
 }
 .value {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 4px;
   font-family: var(--font-martian), ui-monospace, SFMono-Regular, Menlo, monospace;

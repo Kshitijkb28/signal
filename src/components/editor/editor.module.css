@@ -1,0 +1,580 @@
+/* The in-page editor (loaded only in edit mode). 44 px targets, 16 px inputs (no iOS zoom), safe-area insets; a side
+   panel on wide screens, a bottom sheet below. */
+
+/* ---------- the site's look: this block is what differs between the three sites ---------- */
+/* paper and ink with the ultramarine accent, in both themes; here `--signal` is the editor's "look here" red, not the
+   page's accent (that is `--mercury`) */
+.bar,
+.banner,
+.panel,
+.sheet,
+.dialog,
+.editButton {
+  --void: var(--paper);
+  --floor: var(--paper-2);
+  --plate: color-mix(in srgb, var(--paper) 96%, transparent);
+  --seam: var(--line);
+  --iron: var(--ink-3);
+  --steel: var(--ink-3);
+  --text: var(--ink);
+  --muted: var(--ink-2);
+  --mercury: #1f2fd3;
+  --signal: #a8261c;
+  --signal-deep: #e9b3ac;
+  --header-h: 64px;
+  --tap: 44px;
+  --t-mono: 0.72rem;
+  --t-small: 0.875rem;
+  --font-body: var(--font-archivo), system-ui, sans-serif;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --corner: 0px;
+  --title-weight: 800;
+  --sheet-corner: 0px;
+  --panel-shadow: none;
+  --dot-glow: none;
+  --title-case: none;
+}
+html[data-theme="night"] :is(.bar, .banner, .panel, .sheet, .dialog, .editButton) {
+  --mercury: #7f8bff;
+  --signal: #ff9a8c;
+  --signal-deep: #6b241c;
+}
+
+/* ---------- edit bar: replaces the top bar while editing ---------- */
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(var(--header-h) + env(safe-area-inset-top));
+  padding: calc(8px + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) 8px max(var(--gutter), env(safe-area-inset-left));
+  background: var(--plate);
+  border-bottom: 1px solid var(--seam);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+/* the button that comes with a message (Reload, Open the run) */
+.bar > .button {
+  flex: none;
+  white-space: nowrap;
+}
+.status {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  margin-right: auto;
+}
+.statusTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.statusTitle::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--signal);
+  box-shadow: var(--dot-glow);
+}
+.statusLine {
+  font-size: var(--t-small);
+  line-height: 1.3;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.statusLine[data-tone="error"] {
+  color: var(--signal);
+}
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 1px solid var(--iron);
+  border-radius: var(--corner);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.button:hover:not(:disabled) {
+  border-color: var(--steel);
+}
+.button:focus-visible,
+.input:focus-visible,
+.editButton:focus-visible {
+  outline: 2px solid var(--mercury);
+  outline-offset: 2px;
+}
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.primary {
+  border-color: var(--mercury);
+  background: var(--mercury);
+  color: var(--void);
+}
+.primary:hover:not(:disabled) {
+  border-color: var(--text);
+  background: var(--text);
+}
+.danger {
+  border-color: var(--signal-deep);
+  color: var(--text);
+}
+.quiet {
+  border-color: transparent;
+}
+.icon {
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+.sign {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Below 64rem the bar is the status alone, so that a sentence fits whole; the buttons stand at the bottom of the screen,
+   in reach of a thumb, each name under its sign. No backdrop filter here: it would hold them inside the bar. */
+@media (width < 64rem) {
+  .bar,
+  .actions {
+    background: linear-gradient(var(--plate), var(--plate)), var(--void);
+  }
+  .bar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .actions {
+    position: fixed;
+    inset: auto 0 0;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px max(var(--gutter), env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+    border-top: 1px solid var(--seam);
+  }
+  .actions .button {
+    flex: 0 1 8rem;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 52px;
+    padding: 4px 0;
+    font-size: 0.75rem;
+    text-align: center;
+  }
+}
+
+/* ---------- the Edit button in each previewed section ---------- */
+.editButton {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  margin-top: 6px;
+  padding: 0 14px;
+  border: 1px dashed var(--signal);
+  border-radius: var(--corner);
+  background: color-mix(in srgb, var(--void) 85%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.editButton:hover {
+  border-style: solid;
+}
+.editButton[aria-expanded="true"] {
+  border-style: solid;
+  background: var(--signal-deep);
+}
+
+/* ---------- panel (desktop) / sheet (phones, tablets) ---------- */
+.panel {
+  position: fixed;
+  top: calc(var(--header-h) + env(safe-area-inset-top));
+  right: 0;
+  bottom: 0;
+  z-index: 65;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(440px, 38vw);
+  min-width: 340px;
+  background: var(--floor);
+  border-left: 1px solid var(--seam);
+  box-shadow: var(--panel-shadow);
+}
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  /* leaves the top of the page in view above it */
+  max-height: 78svh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--seam);
+  border-radius: var(--sheet-corner) var(--sheet-corner) 0 0;
+  background: var(--floor);
+  color: var(--text);
+  overflow: hidden;
+}
+.sheet[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.sheet::backdrop {
+  background: color-mix(in srgb, var(--void) 45%, transparent);
+}
+.panelHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px max(var(--gutter), 20px) 12px;
+  border-bottom: 1px solid var(--seam);
+}
+.panelTitle {
+  margin: 0 auto 0 0;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: var(--title-weight);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: var(--title-case);
+  color: var(--mercury);
+}
+.panelBody {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+  padding: 18px max(var(--gutter), 20px) calc(32px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.note {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.note strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ---------- fields ---------- */
+.field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.counter {
+  float: right;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 1px solid var(--iron);
+  border-radius: var(--corner);
+  background: var(--void);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.input::placeholder {
+  color: var(--steel);
+}
+.input[aria-invalid="true"] {
+  border-color: var(--signal);
+}
+textarea.input {
+  resize: vertical;
+  field-sizing: content;
+  min-height: 88px;
+}
+/* two fields side by side share their rows (label, box, note): where one label wraps, both boxes move */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 12px;
+}
+.row > .field {
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  gap: 0;
+}
+.row > .field > * + * {
+  margin-top: 6px;
+}
+.row > .field > .label {
+  align-self: end;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  font-size: var(--t-small);
+  color: var(--text);
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--signal);
+}
+.error {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: 1.4;
+  color: var(--signal);
+}
+.hint {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* ---------- tags ---------- */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--iron);
+  border-radius: var(--corner);
+  background: var(--void);
+}
+.tags[aria-invalid="true"] {
+  border-color: var(--signal);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  min-height: var(--tap);
+  padding-left: 10px;
+  border: 1px solid var(--seam);
+  border-radius: var(--corner);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.tag[data-invalid="true"] {
+  border-color: var(--signal);
+}
+.tagRemove {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tagInput {
+  flex: 1 1 8rem;
+  min-width: 6rem;
+  min-height: var(--tap);
+  border: 0;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--text);
+}
+.tagInput:focus-visible {
+  outline: none;
+}
+.tags:focus-within {
+  border-color: var(--mercury);
+}
+
+/* ---------- lists of entries ---------- */
+.list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.listHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.listHead .counter {
+  float: none;
+  margin-left: 8px;
+}
+.card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--seam);
+  border-radius: var(--corner);
+  background: color-mix(in srgb, var(--void) 50%, transparent);
+}
+.card[data-invalid="true"] {
+  border-color: color-mix(in srgb, var(--signal) 50%, transparent);
+}
+/* bullets and paragraphs inside an entry */
+.card .card {
+  gap: 8px;
+  padding: 8px 10px 10px;
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.cardTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: var(--title-weight);
+  letter-spacing: 0.02em;
+  text-transform: var(--title-case);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+.cardTitle[data-empty="true"] {
+  color: var(--steel);
+}
+.removed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border: 1px dashed var(--iron);
+  border-radius: var(--corner);
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+
+/* ---------- banners and the publish sheet ---------- */
+.banner {
+  position: fixed;
+  top: calc(var(--header-h) + env(safe-area-inset-top) + 8px);
+  left: 50%;
+  z-index: 66;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: min(560px, calc(100vw - 2 * var(--gutter)));
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--iron);
+  border-radius: var(--corner);
+  background: var(--plate);
+  font-size: var(--t-small);
+  transform: translateX(-50%);
+}
+.banner p {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+.dialog {
+  width: min(520px, calc(100vw - 2 * var(--gutter)));
+  max-height: 85svh;
+  /* the page's reset takes away the browser's own centring */
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--iron);
+  border-radius: var(--corner);
+  background: var(--floor);
+  color: var(--text);
+}
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--void) 60%, transparent);
+}
+.dialogBody {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  overflow-y: auto;
+}
+.changes a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.changes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 0 20px;
+  font-size: var(--t-small);
+  line-height: 1.5;
+  list-style: disc;
+}
+ol.changes {
+  list-style: decimal;
+}
+.changes ::marker {
+  color: var(--muted);
+}
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

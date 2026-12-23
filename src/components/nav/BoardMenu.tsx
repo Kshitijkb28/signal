@@ -19,6 +19,7 @@ import { isEditableTarget, useKeyboardShortcuts } from "@/hooks/useKeyboardShort
 import { useRegion } from "@/hooks/useRegion";
 import { bus } from "@/lib/board/bus";
 import type { SectionId } from "@/lib/board/types";
+import { isEditing } from "@/lib/editing";
 import { useUI } from "@/store/ui";
 import styles from "./board-menu.module.css";
 
@@ -226,6 +227,7 @@ export function BoardMenu() {
   );
 
   const onToggleMenu = useCallback(() => {
+    if (isEditing()) return;
     const { menuOpen: open, setMenuOpen } = useUI.getState();
     if (open) {
       requestClose(null);

@@ -88,9 +88,16 @@ html[data-js][data-motion="full"] .printout[data-in="done"] .rule {
   max-width: 40ch;
   font-size: var(--t-1);
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
+/* the label wraps: it can be as long as a sentence ("View on Google Play") or a whole host name */
 .cta {
   width: 100%;
+  padding-block: 10px;
+  white-space: normal;
+}
+.ctaLabel {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 .caption {
@@ -131,6 +138,7 @@ html[data-js][data-motion="full"] .printout[data-in="done"] .rule {
   }
   .cta {
     width: auto;
+    max-width: 100%;
     justify-self: start;
   }
   .caption {

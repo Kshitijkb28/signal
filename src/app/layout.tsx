@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Martian_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE, allSkills, links, profile } from "@/data/resume";
+import { jsonLd, postalAddress } from "@/lib/json-ld";
 import { PRE_PAINT_SCRIPT, THEME_COLORS } from "@/lib/theme";
+import { EditEntry } from "@/components/editor/EditEntry";
 import { Providers } from "@/components/providers/Providers";
 import { SkipLink } from "@/components/nav/SkipLink";
 import { Readout } from "@/components/nav/Readout";
@@ -33,7 +35,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: SITE.title, template: `%s — ${profile.name}` },
   description: SITE.description,
-  keywords: [profile.name, profile.role, profile.city, ...allSkills],
+  keywords: [...SITE.keywords],
   authors: [{ name: profile.name, url: SITE.url }],
   creator: profile.name,
   alternates: { canonical: "/" },
@@ -56,18 +58,20 @@ export const viewport: Viewport = {
   themeColor: THEME_COLORS.day,
 };
 
-const jsonLd = {
+const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
   jobTitle: profile.role,
   email: `mailto:${profile.email}`,
-  telephone: profile.phoneHref.replace("tel:", ""),
+  ...(profile.phoneHref ? { telephone: profile.phoneHref.replace("tel:", "") } : {}),
   url: SITE.url,
-  address: { "@type": "PostalAddress", addressLocality: profile.city, addressCountry: "IN" },
-  worksFor: { "@type": "Organization", name: profile.now.company, url: profile.now.href },
+  address: postalAddress(profile.city, profile.location),
   sameAs: [links.github.href, links.linkedin.href, links.site.href],
   knowsAbout: allSkills,
+  ...(profile.latest.current
+    ? { worksFor: { "@type": "Organization", name: profile.latest.company, ...(profile.latest.href ? { url: profile.latest.href } : {}) } }
+    : {}),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -84,9 +88,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <BoardMenu />
           <Board />
+          {/* nothing for visitors: the owner's Edit button, once signed in (`?edit`) */}
+          <EditEntry className="btn edit-entry" />
           <Cursor />
         </Providers>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(personJsonLd) }} />
       </body>
     </html>
   );
