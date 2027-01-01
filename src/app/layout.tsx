@@ -32,16 +32,17 @@ const martian = Martian_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE.url),
+  // the origin alone: Next puts the base path ("/signal" on GitHub Pages) before the share image by itself
+  metadataBase: new URL(new URL(SITE.url).origin),
   title: { default: SITE.title, template: `%s — ${profile.name}` },
   description: SITE.description,
   keywords: [...SITE.keywords],
   authors: [{ name: profile.name, url: SITE.url }],
   creator: profile.name,
-  alternates: { canonical: "/" },
+  alternates: { canonical: `${SITE.url}/` },
   openGraph: {
     type: "website",
-    url: "/",
+    url: `${SITE.url}/`,
     title: SITE.title,
     description: SITE.description,
     siteName: profile.name,
